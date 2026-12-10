@@ -1,0 +1,11 @@
+# Send only what the image needs. Your project folder also holds raw downloads,
+# old scripts and spreadsheets - none of that should go into the image.
+*
+!app/
+!src/
+!processed/
+!.streamlit/
+!docker/
+!requirements.lock
+**/__pycache__
+**/*.pyc

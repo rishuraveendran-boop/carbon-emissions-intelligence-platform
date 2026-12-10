@@ -1,0 +1,18 @@
+[theme]
+base = "dark"
+primaryColor = "#38BDF8"
+backgroundColor = "#070B13"
+secondaryBackgroundColor = "#0C1320"
+textColor = "#E6EDF7"
+font = "sans serif"
+
+[server]
+headless = false
+enableStaticServing = true   # serves app/static/ - logo, 3D globe library, textures, world map
+runOnSave = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"      # hides the "Deploy" button

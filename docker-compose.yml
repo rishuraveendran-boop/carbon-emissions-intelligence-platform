@@ -1,0 +1,45 @@
+# Carbon Intelligence Platform
+#   1. copy .env.example to .env and fill it in
+#   2. docker compose up --build
+#   3. open http://localhost:8501
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-carbon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-carbon}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-carbon} -d ${POSTGRES_DB:-carbon}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Not published to the host by default. Uncomment to open it in pgAdmin at localhost:5433
+    # (5433, not 5432, so it does not clash with a PostgreSQL installed on Windows):
+    # ports:
+    #   - "5433:5432"
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-carbon}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-carbon}
+      OPENAQ_API_KEY: ${OPENAQ_API_KEY:-}      # optional - live air quality works without it
+      RETRAIN: ${RETRAIN:-0}
+      BUILD_DATA: ${BUILD_DATA:-0}
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./models:/app/models          # trained models persist and are visible on your machine
+      - ./processed:/app/processed    # rebuild data without rebuilding the image
+      # For BUILD_DATA=1: expose the raw downloads (owid-co2-data.csv etc.) read-only
+      # - ./:/app/raw:ro
+
+volumes:
+  pgdata:
